@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Financiero Multi-Usuario</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==================== MÓDULO DE AUTENTICACIÓN ==================== -->
+  <div id="auth-screen" class="auth-container">
+    <div class="auth-card">
+      <h2 id="auth-title">Iniciar Sesión</h2>
+      
+      <!-- Formulario Login -->
+      <form id="login-form">
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <input type="email" id="login-email" required placeholder="ejemplo@correo.com">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="login-password" required placeholder="******">
+        </div>
+        <button type="submit" class="btn btn-primary">Ingresar</button>
+        <p class="auth-switch">¿No tienes cuenta? <a href="#" id="show-register">Regístrate aquí</a></p>
+      </form>
+
+      <!-- Formulario Registro -->
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label>Nombre Completo</label>
+          <input type="text" id="reg-name" required placeholder="Juan Pérez">
+        </div>
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <input type="email" id="reg-email" required placeholder="ejemplo@correo.com">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="reg-password" required placeholder="******">
+        </div>
+        <div class="form-group">
+          <label>Rol de Usuario</label>
+          <select id="reg-role">
+            <option value="user">Usuario Estándar</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success">Crear Cuenta</button>
+        <p class="auth-switch">¿Ya tienes cuenta? <a href="#" id="show-login">Inicia Sesión</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
+  <div id="app-screen" class="app-container hidden">
+    <header class="app-header">
+      <div>
+        <h1 id="welcome-message">Bienvenido</h1>
+        <small id="user-role-badge" class="badge"></small>
+      </div>
+      <button id="logout-btn" class="btn btn-danger btn-sm">Cerrar Sesión</button>
+    </header>
+
+    <!-- ================= VISTA USUARIO ESTÁNDAR ================= -->
+    <main id="user-dashboard" class="dashboard hidden">
+      <!-- Tarjetas de Métricas -->
+      <section class="summary-cards">
+        <div class="card balance">
+          <h3>Balance General</h3>
+          <p id="user-balance">$0.00</p>
+        </div>
+        <div class="card income">
+          <h3>Ingresos</h3>
+          <p id="user-income">$0.00</p>
+        </div>
+        <div class="card expense">
+          <h3>Gastos Total</h3>
+          <p id="user-expense">$0.00</p>
+        </div>
+        <div class="card budget">
+          <h3>Presupuesto Restante</h3>
+          <p id="user-budget-remaining">$0.00</p>
+        </div>
+      </section>
+
+      <div class="main-content">
+        <!-- Formularios -->
+        <section class="forms-container">
+          <!-- Presupuesto Mensual -->
+          <div class="card-form">
+            <h3>Definir Presupuesto Mensual</h3>
+            <form id="budget-form">
+              <div class="form-group">
+                <input type="number" id="budget-input" step="0.01" placeholder="Ej: 2000" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Establecer Límite</button>
+            </form>
+          </div>
+
+          <!-- Crear Categoría Personalizada -->
+          <div class="card-form">
+            <h3>Nueva Categoría</h3>
+            <form id="category-form">
+              <div class="form-group">
+                <input type="text" id="category-name" placeholder="Ej: Mascotas, Viajes..." required>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Categoría</button>
+            </form>
+          </div>
+
+          <!-- Transacción (CRUD Create) -->
+          <div class="card-form">
+            <h3>Registrar Movimiento</h3>
+            <form id="transaction-form">
+              <div class="form-group">
+                <label>Tipo</label>
+                <select id="t-type" required>
+                  <option value="income">Ingreso</option>
+                  <option value="expense">Gasto</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Categoría</label>
+                <select id="t-category" required>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Descripción</label>
+                <input type="text" id="t-desc" required placeholder="Ej: Salario, Supermercado...">
+              </div>
+              <div class="form-group">
+                <label>Monto ($)</label>
+                <input type="number" id="t-amount" step="0.01" required placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="t-date" required>
+              </div>
+              <button type="submit" class="btn btn-success">Guardar Transacción</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Filtros e Historial (CRUD Read/Delete) -->
+        <section class="report-container">
+          <div class="filter-header">
+            <h3>Historial de Transacciones</h3>
+            <div class="filters-inline">
+              <input type="date" id="filter-date">
+              <select id="filter-category">
+                <option value="all">Todas las Categorías</option>
+              </select>
+              <button id="clear-filters" class="btn btn-sm">Limpiar Filtros</button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Categoría</th>
+                  <th>Descripción</th>
+                  <th>Monto</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="user-transaction-list"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= VISTA ADMINISTRADOR ================= -->
+    <main id="admin-dashboard" class="dashboard hidden">
+      <!-- Reportes Globales -->
+      <section class="summary-cards">
+        <div class="card balance">
+          <h3>Total Usuarios</h3>
+          <p id="admin-total-users">0</p>
+        </div>
+        <div class="card income">
+          <h3>Flujo Global Ingresos</h3>
+          <p id="admin-global-income">$0.00</p>
+        </div>
+        <div class="card expense">
+          <h3>Flujo Global Gastos</h3>
+          <p id="admin-global-expense">$0.00</p>
+        </div>
+        <div class="card budget">
+          <h3>Usuarios Sobrepresupuesto</h3>
+          <p id="admin-overbudget-count" style="color: var(--danger);">0</p>
+        </div>
+      </section>
+
+      <!-- Consola de Supervisión de Usuarios -->
+      <section class="report-container">
+        <h3>Panel General de Usuarios y Estado de Presupuesto</h3>
+        <p class="info-text">Como administrador tienes un rol de solo lectura. No puedes modificar o eliminar transacciones personales de los usuarios.</p>
+        
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Presupuesto</th>
+                <th>Gasto Total</th>
+                <th>Estado</th>
+                <th>Transacciones Registradas</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-list"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
